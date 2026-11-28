@@ -1,0 +1,23 @@
+# Virtual environments & portable runtime artifacts
+.venv/
+App/.venv/
+App/runtime/
+App/bin/
+
+# Python caches
+**/__pycache__/
+*.py[cod]
+*$py.class
+
+# User runtime state, logs & custom presets
+App/logs/
+App/config.json
+App/presets/*.json
+
+# Compiled Windows launcher & release archives
+Ilaria YT-DLP.exe
+*.zip
+
+# OS junk
+.DS_Store
+Thumbs.db

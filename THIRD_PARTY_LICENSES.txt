@@ -1,0 +1,32 @@
+THIRD-PARTY SOFTWARE LICENSES AND NOTICES
+===========================================
+
+Ilaria YT-DLP itself is released into the public domain under The Unlicense
+(see LICENSE). The portable all-in-one distribution (and installations using
+the recommended runtime dependencies) bundles or depends on the following
+third-party software components, each governed by its respective license:
+
+1. yt-dlp
+   - Location (portable build): App\bin\yt-dlp.exe
+   - License: The Unlicense
+   - Source / Website: https://github.com/yt-dlp/yt-dlp
+
+2. FFmpeg & FFprobe (yt-dlp win64-gpl build)
+   - Location (portable build): App\bin\ffmpeg.exe, App\bin\ffprobe.exe
+   - License: GNU General Public License v3.0 (GPLv3)
+   - Source / Website: https://github.com/yt-dlp/FFmpeg-Builds | https://ffmpeg.org/
+
+3. Deno
+   - Location (portable build): App\bin\deno.exe
+   - License: MIT License
+   - Source / Website: https://github.com/denoland/deno
+
+4. Python (Windows Embeddable Package 3.10.11)
+   - Location (portable build): App\runtime\
+   - License: Python Software Foundation License Version 2 (PSFLv2)
+   - Source / Website: https://www.python.org/
+
+5. PySide6-Essentials & shiboken6 (Qt 6)
+   - Location (portable build): App\runtime\Lib\site-packages\
+   - License: GNU Lesser General Public License v3.0 (LGPLv3)
+   - Source / Website: https://www.qt.io/ | https://pypi.org/project/PySide6-Essentials/
