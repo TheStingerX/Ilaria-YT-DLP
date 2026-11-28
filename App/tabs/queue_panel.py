@@ -30,6 +30,62 @@ def _fmt_duration(seconds) -> str:
     return f"{h:d}:{m:02d}:{s:02d}" if h else f"{m:02d}:{s:02d}"
 
 
+def _extract_max_resolution(info: dict) -> tuple[str, str]:
+    """Return (badge_text, tooltip_text) for the maximum original source video resolution."""
+    formats = info.get("formats") or []
+    candidates: list[tuple[int, int, float, int, int]] = []
+    for fmt in formats:
+        if not isinstance(fmt, dict):
+            continue
+        vcodec = (fmt.get("vcodec") or "").strip().lower()
+        ext = (fmt.get("ext") or "").strip().lower()
+        proto = (fmt.get("protocol") or "").strip().lower()
+        note = (fmt.get("format_note") or "").strip().lower()
+        if vcodec == "none" or ext == "mhtml" or proto == "mhtml" or "storyboard" in note:
+            continue
+        w = int(fmt.get("width") or 0)
+        h = int(fmt.get("height") or 0)
+        if w <= 0 and h <= 0:
+            continue
+        fps = float(fmt.get("fps") or 0)
+        short_side = min(w, h) if (w and h) else max(w, h)
+        candidates.append((short_side, w * h, fps, w, h))
+
+    if not candidates and (info.get("vcodec") or "").strip().lower() != "none":
+        w = int(info.get("width") or 0)
+        h = int(info.get("height") or 0)
+        if w > 0 or h > 0:
+            fps = float(info.get("fps") or 0)
+            short_side = min(w, h) if (w and h) else max(w, h)
+            candidates.append((short_side, w * h, fps, w, h))
+
+    if candidates:
+        short_side, _area, fps, w, h = max(candidates)
+        if short_side == 4320:
+            label = "Max: 8K"
+        elif short_side == 2160:
+            label = "Max: 4K"
+        else:
+            label = f"Max: {short_side}p"
+        fps_part = f", {int(round(fps))} fps" if fps > 0 else ""
+        if w > 0 and h > 0:
+            tip = f"Original max resolution: {w}×{h} ({short_side}p{fps_part})"
+        else:
+            tip = f"Original max resolution: {short_side}p{fps_part}"
+        return label, tip
+
+    if info.get("_type") == "playlist":
+        return "Max: Playlist", "Playlist preview — resolution varies per video"
+
+    has_audio = any(
+        isinstance(fmt, dict) and (fmt.get("acodec") or "none").strip().lower() != "none"
+        for fmt in formats
+    ) or (info.get("acodec") or "none").strip().lower() != "none"
+    if has_audio:
+        return "Audio only", "No video streams detected (audio-only source)"
+    return "Max: —", "Maximum resolution unavailable"
+
+
 class ThumbnailBox(QWidget):
     """Self-painted rounded thumbnail box with zero QSS border bleed."""
 
@@ -233,12 +289,16 @@ class QueuePanel(QFrame):
         insp.addLayout(insp_top)
 
         insp_actions = QHBoxLayout()
+        insp_actions.setSpacing(8)
+        self.media_res_badge = make_badge("Max: —", "badge")
+        self.media_res_badge.setToolTip("Maximum resolution of the original source video")
         self.picker_btn = make_button(
-            "Choose formats / subs / chapters…",
+            "Formats / subs / chapters…",
             self._open_picker,
             tooltip="Open interactive stream, subtitle, and chapter selector",
         )
         self.picker_btn.setEnabled(False)
+        insp_actions.addWidget(self.media_res_badge, 0, Qt.AlignmentFlag.AlignVCenter)
         insp_actions.addStretch()
         insp_actions.addWidget(self.picker_btn)
         insp.addLayout(insp_actions)
@@ -419,6 +479,8 @@ class QueuePanel(QFrame):
         self.media_subtitle.setText(url)
         set_badge(self.media_kind_badge, "Analyzing…", "badge")
         set_badge(self.media_formats_badge, "Checking streams…", "badge")
+        set_badge(self.media_res_badge, "Max: …", "badge")
+        self.media_res_badge.setToolTip("Detecting maximum original resolution…")
         self._refresh_buttons()
         self.analyze_requested.emit(url)
 
@@ -447,6 +509,8 @@ class QueuePanel(QFrame):
             self.media_subtitle.setText(uploader)
             set_badge(self.media_kind_badge, "Preview", "badge")
             set_badge(self.media_formats_badge, "Loading streams…", "badge")
+            set_badge(self.media_res_badge, "Max: …", "badge")
+            self.media_res_badge.setToolTip("Detecting maximum original resolution…")
 
     def set_probe_result(self, url: str, info: dict, thumb_bytes: bytes) -> None:
         if self._analyzing_url == url:
@@ -473,6 +537,8 @@ class QueuePanel(QFrame):
             self.media_subtitle.setText(error[:240])
             set_badge(self.media_kind_badge, "Error", "badgeErr")
             set_badge(self.media_formats_badge, "—", "badge")
+            set_badge(self.media_res_badge, "Max: —", "badge")
+            self.media_res_badge.setToolTip("Resolution unavailable")
         self._refresh_buttons()
 
     def get_cached_probe(self, url: str) -> dict | None:
@@ -491,6 +557,8 @@ class QueuePanel(QFrame):
             self.media_subtitle.setText("Displays thumbnail, duration, streams, subtitles, and chapters automatically.")
             set_badge(self.media_kind_badge, "Ready", "badge")
             set_badge(self.media_formats_badge, "0 streams", "badge")
+            set_badge(self.media_res_badge, "Max: —", "badge")
+            self.media_res_badge.setToolTip("Maximum resolution of the original source video")
         self._refresh_buttons()
 
     def _render_inspector(self, url: str) -> None:
@@ -518,6 +586,9 @@ class QueuePanel(QFrame):
             set_badge(self.media_kind_badge, "Video / Media", "badgeOk")
 
         set_badge(self.media_formats_badge, f"{len(formats)} streams", "badge" if formats else "badgeWarn")
+        res_text, res_tip = _extract_max_resolution(info)
+        set_badge(self.media_res_badge, res_text, "badge")
+        self.media_res_badge.setToolTip(res_tip)
 
     def _open_picker(self) -> None:
         url = self.selected_url()

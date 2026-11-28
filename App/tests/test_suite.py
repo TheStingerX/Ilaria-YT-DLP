@@ -212,6 +212,79 @@ class CommandBuilderTests(unittest.TestCase):
                 env = workers._utf8_env()
                 self.assertTrue(env["PATH"].startswith(str(bin_dir)))
 
+    def test_smart_auto_playlist_prevents_mix_loop(self):
+        cmd_mix = build_command(["https://youtu.be/DHOr1eZQKps?list=RDDHOr1eZQKps"], DownloadOptions())
+        self.assertIn("--no-playlist", cmd_mix)
+        self.assertNotIn("--yes-playlist", cmd_mix)
+
+        cmd_watch_mix = build_command(
+            ["https://www.youtube.com/watch?v=DHOr1eZQKps&list=RDDHOr1eZQKps"],
+            DownloadOptions(mode="audio_only", extract_audio=True),
+        )
+        self.assertIn("--no-playlist", cmd_watch_mix)
+
+        cmd_shorts = build_command(["https://www.youtube.com/shorts/abc123?list=PL123"], DownloadOptions())
+        self.assertIn("--no-playlist", cmd_shorts)
+
+        cmd_pl = build_command(["https://www.youtube.com/playlist?list=PL123"], DownloadOptions())
+        self.assertNotIn("--no-playlist", cmd_pl)
+
+        cmd_yes = build_command(
+            ["https://youtu.be/DHOr1eZQKps?list=RDDHOr1eZQKps"],
+            DownloadOptions(playlist_mode="playlist"),
+        )
+        self.assertIn("--yes-playlist", cmd_yes)
+        self.assertNotIn("--no-playlist", cmd_yes)
+
+        cmd_items = build_command(
+            ["https://youtu.be/DHOr1eZQKps?list=RDDHOr1eZQKps"],
+            DownloadOptions(playlist_items="1:3"),
+        )
+        self.assertNotIn("--no-playlist", cmd_items)
+
+    def test_extract_max_resolution_cases(self):
+        from tabs.queue_panel import _extract_max_resolution
+
+        txt_4k, tip_4k = _extract_max_resolution({
+            "formats": [
+                {"ext": "mp4", "width": 1920, "height": 1080, "fps": 60, "vcodec": "avc1"},
+                {"ext": "webm", "width": 3840, "height": 2160, "fps": 60, "vcodec": "vp9"},
+            ]
+        })
+        self.assertEqual(txt_4k, "Max: 4K")
+        self.assertIn("3840×2160", tip_4k)
+        self.assertIn("2160p", tip_4k)
+
+        txt_1080, _ = _extract_max_resolution({
+            "formats": [{"ext": "mp4", "width": 1920, "height": 1080, "vcodec": "avc1"}]
+        })
+        self.assertEqual(txt_1080, "Max: 1080p")
+
+        txt_vert, _ = _extract_max_resolution({
+            "formats": [{"ext": "mp4", "width": 1080, "height": 1920, "vcodec": "avc1"}]
+        })
+        self.assertEqual(txt_vert, "Max: 1080p")
+
+        # Storyboard mhtml entries must be ignored
+        txt_sb, _ = _extract_max_resolution({
+            "formats": [
+                {"ext": "mhtml", "width": 4800, "height": 2700, "format_note": "storyboard"},
+                {"ext": "mp4", "width": 1280, "height": 720, "vcodec": "avc1"},
+            ]
+        })
+        self.assertEqual(txt_sb, "Max: 720p")
+
+        txt_audio, _ = _extract_max_resolution({
+            "formats": [{"ext": "m4a", "vcodec": "none", "acodec": "mp4a.40.2"}]
+        })
+        self.assertEqual(txt_audio, "Audio only")
+
+        txt_pl, _ = _extract_max_resolution({"_type": "playlist", "entries": [{"id": "1"}]})
+        self.assertEqual(txt_pl, "Max: Playlist")
+
+        txt_empty, _ = _extract_max_resolution({})
+        self.assertEqual(txt_empty, "Max: —")
+
 
 class RealYtDlpCliValidationTests(unittest.TestCase):
     def test_presets_and_kitchen_sink_accepted_by_ytdlp(self):
@@ -594,7 +667,17 @@ class QtGuiSmokeTests(unittest.TestCase):
             ],
         }
         win.queue_panel.set_probe_result("https://www.youtube.com/watch?v=dQw4w9WgXcQ", mock_info, b"")
+        app.processEvents()
         self.assertTrue(win.queue_panel.picker_btn.isEnabled())
+        self.assertEqual(win.queue_panel.media_res_badge.text(), "Max: 4K")
+        self.assertIn("3840×2160", win.queue_panel.media_res_badge.toolTip())
+        self.assertIn("2160p", win.queue_panel.media_res_badge.toolTip())
+        self.assertGreaterEqual(win.queue_panel.picker_btn.width(), win.queue_panel.picker_btn.sizeHint().width())
+        self.assertGreaterEqual(
+            win.queue_panel.media_res_badge.width(), win.queue_panel.media_res_badge.sizeHint().width()
+        )
+        if scratch_dir.parent.exists():
+            win.queue_panel.grab().save(str(scratch_dir / "ui_media_preview_res.png"))
 
         # Regression test: thumbnail image must leave zero 1px border artifacts after removing items
         from PySide6.QtCore import QBuffer, QByteArray, QIODevice
@@ -624,6 +707,7 @@ class QtGuiSmokeTests(unittest.TestCase):
 
         win.queue_panel.remove_selected()
         app.processEvents()
+        self.assertEqual(win.queue_panel.media_res_badge.text(), "Max: —")
         cleared_img = win.queue_panel.thumb_label.grab().toImage()
         if scratch_dir.parent.exists():
             cleared_img.save(str(scratch_dir / "ui_thumb_cleared.png"))

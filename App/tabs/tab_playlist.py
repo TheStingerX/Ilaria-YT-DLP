@@ -39,7 +39,7 @@ class PlaylistFiltersTab(QWidget):
 
         pl_grid.addWidget(make_label("Playlist URL behavior", "muted"), 0, 0)
         self.playlist_mode = configure_combo(QComboBox())
-        self.playlist_mode.addItem("Automatic (Default)", "auto")
+        self.playlist_mode.addItem("Smart Auto — single video on video+list links (Default)", "auto")
         self.playlist_mode.addItem("Single video only (--no-playlist)", "single")
         self.playlist_mode.addItem("Download full playlist (--yes-playlist)", "playlist")
         self.playlist_mode.setToolTip("--no-playlist / --yes-playlist")

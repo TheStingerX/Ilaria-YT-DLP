@@ -134,7 +134,9 @@ def _build_format_selector(opts: DownloadOptions) -> str | None:
 def _is_playlist_url(url: str) -> bool:
     parsed = urllib.parse.urlsplit(url.strip())
     path = parsed.path.lower()
-    if any(seg in path for seg in ("/playlist", "/sets/", "/channel/", "/user/", "/c/")) or path.startswith("/@"):
+    if any(seg in path for seg in ("/shorts/", "/live/", "/embed/")):
+        return False
+    if any(seg in path for seg in ("/playlist", "/sets/", "/album/", "/channel/", "/user/", "/c/")) or path.startswith("/@"):
         return True
     qs = urllib.parse.parse_qs(parsed.query)
     if "list" in qs and "v" not in qs and "youtu.be" not in parsed.netloc.lower():
@@ -358,6 +360,8 @@ def build_command(
         cmd.append("--no-playlist")
     elif opts.playlist_mode == "playlist":
         cmd.append("--yes-playlist")
+    elif not opts.playlist_items.strip() and not (urls and all(_is_playlist_url(u) for u in urls)):
+        cmd.append("--no-playlist")
     if opts.playlist_items.strip():
         cmd.extend(["-I", opts.playlist_items.strip()])
     if opts.max_downloads > 0:

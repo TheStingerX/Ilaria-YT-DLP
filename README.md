@@ -75,8 +75,8 @@ Designed for zero-setup portability on Windows 10 / 11 (x64) — works even if P
 - **Multi-URL & Batch Support**: paste newline-separated URL lists, drag and drop links or `.txt` files onto the window, or use **Import .txt** / **Export .txt**.
 - **Non-blocking Two-Stage Media Inspector**:
   - **Stage 1 (oEmbed Quick Preview)**: populates title, author/uploader, thumbnail artwork, and `Preview` badge in fractions of a second for YouTube, Vimeo, SoundCloud, and TikTok URLs.
-  - **Stage 2 (Full `yt-dlp -J` Probe)**: populates exact stream counts, duration, live/playlist status, codecs, subtitle languages, and chapters asynchronously while keeping all UI controls responsive (cached per URL and superseding cleanly if another URL is selected or removed).
-- **Choose formats / subs / chapters… (`FormatPickerDialog`)**:
+  - **Stage 2 (Full `yt-dlp -J` Probe)**: populates exact stream counts, duration, live/playlist status, codecs, subtitle languages, chapters, and the **`Max:` original video resolution badge** (showing full `W×H` & FPS details on hover) asynchronously while keeping all UI controls responsive (cached per URL and superseding cleanly if another URL is selected or removed).
+- **Formats / subs / chapters… (`FormatPickerDialog`)**:
   - **Video + Audio**: pick separate video-only and audio-only streams to compose an exact `<video_id>+<audio_id>` selector, or pick a single stream.
   - **Combined / Pre-muxed**: inspect single-file progressive streams.
   - **Subtitles**: select manual subtitles and auto-captions (`en`, `it`, etc.) to populate `--sub-langs`.
@@ -108,7 +108,7 @@ Designed for zero-setup portability on Windows 10 / 11 (x64) — works even if P
 - **Filename & Transfer Hygiene**: overwrite policy (`Default`, `-w / --no-overwrites`, `--force-overwrites`), `--trim-filenames`, `--output-na-placeholder`, `--restrict-filenames` (ASCII-only), `--windows-filenames`, `-c / --continue`, `--part`, and `--mtime`.
 
 ### Tab 4 — Playlist & Filters
-- **Playlist Controls**: auto detection vs `--no-playlist` vs `--yes-playlist`, item ranges `-I` (e.g. `1:5,8,-3::2`), `--max-downloads`, `--skip-playlist-after-errors`, `--playlist-random`, `--lazy-playlist`, and `--flat-playlist`.
+- **Playlist Controls**: **Smart Auto** (automatically emits `--no-playlist` on single-video URLs with `?list=...` such as YouTube Mix/Radio links while preserving full downloads on dedicated playlist, album, set, or channel URLs) vs `--no-playlist` vs `--yes-playlist`, item ranges `-I` (e.g. `1:5,8,-3::2`), `--max-downloads`, `--skip-playlist-after-errors`, `--playlist-random`, `--lazy-playlist`, and `--flat-playlist`.
 - **Download Archive**: `--download-archive FILE` duplicate tracker with `--break-on-existing`, `--break-per-input`, and `--force-write-archive`.
 - **Video Filters**: `--date`, `--dateafter`, `--datebefore`, `--min-filesize`, `--max-filesize`, `--age-limit`, multi-line `--match-filters`, and `--break-match-filters`.
 - **Time Sections & Livestreams**: interactive `From` / `To` clip range builder + `*from-url` chip for `--download-sections`, plus `--wait-for-video`, `--hls-use-mpegts`, and `--live-from-start`.
