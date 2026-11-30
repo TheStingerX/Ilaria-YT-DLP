@@ -131,9 +131,37 @@ def _build_format_selector(opts: DownloadOptions) -> str | None:
     return "bv*+ba/b"
 
 
+def _is_twitch_url(url: str) -> bool:
+    try:
+        host = urllib.parse.urlsplit(url.strip()).netloc.split("@")[-1].split(":")[0].lower()
+    except Exception:
+        return False
+    return host == "twitch.tv" or host.endswith(".twitch.tv")
+
+
+def _normalize_twitch_oauth(raw: str) -> str:
+    tok = (raw or "").strip()
+    if not tok:
+        return ""
+    low = tok.lower()
+    if low.startswith("authorization:"):
+        tok = tok.split(":", 1)[1].strip()
+        low = tok.lower()
+    if low.startswith(("oauth ", "oauth:")):
+        tok = tok[6:].strip()
+    return tok
+
+
 def _is_playlist_url(url: str) -> bool:
     parsed = urllib.parse.urlsplit(url.strip())
     path = parsed.path.lower()
+    if _is_twitch_url(url):
+        parts = [p for p in path.split("/") if p]
+        if len(parts) >= 2 and parts[0] == "collections":
+            return True
+        if len(parts) >= 2 and parts[0] != "videos" and parts[1] in ("videos", "clips", "collections"):
+            return True
+        return False
     if any(seg in path for seg in ("/shorts/", "/live/", "/embed/")):
         return False
     if any(seg in path for seg in ("/playlist", "/sets/", "/album/", "/channel/", "/user/", "/c/")) or path.startswith("/@"):
@@ -185,6 +213,12 @@ def build_probe_command(url: str, opts: DownloadOptions) -> list[str]:
         cmd.extend(["--remote-components", opts.remote_components])
     for line in _split_lines(opts.extractor_args):
         cmd.extend(["--extractor-args", line])
+    if _is_twitch_url(url):
+        tok = _normalize_twitch_oauth(opts.twitch_oauth_token)
+        if tok:
+            cmd.extend(["--add-headers", f"Authorization: OAuth {tok}"])
+        if opts.twitch_client_id.strip():
+            cmd.extend(["--extractor-args", f"twitch:client_id={opts.twitch_client_id.strip()}"])
     cmd.extend(["--", url])
     return cmd
 
@@ -291,14 +325,27 @@ def build_command(
     for ex in _split_lines(opts.exec_cmd):
         cmd.extend(["--exec", ex])
 
+    twitch_target = (not urls) or any(_is_twitch_url(u) for u in urls)
+
     # --- Subtitles, Thumbnails & Filesystem ---
-    if opts.write_subs:
+    want_rechat = opts.twitch_download_chat and twitch_target
+    write_subs = opts.write_subs or want_rechat
+    if write_subs:
         cmd.append("--write-subs")
     if opts.write_auto_subs:
         cmd.append("--write-auto-subs")
-    if (opts.write_subs or opts.write_auto_subs or opts.embed_subs) and opts.sub_langs.strip():
-        cmd.extend(["--sub-langs", opts.sub_langs.strip()])
-    if (opts.write_subs or opts.write_auto_subs) and opts.sub_format != "best":
+
+    effective_langs = opts.sub_langs.strip() if (opts.write_subs or opts.write_auto_subs or opts.embed_subs) else ""
+    if want_rechat:
+        lang_tokens = [t.strip() for t in effective_langs.split(",") if t.strip()]
+        low_tokens = {t.lower() for t in lang_tokens}
+        if "rechat" not in low_tokens and "all" not in low_tokens:
+            lang_tokens.append("rechat")
+        effective_langs = ",".join(lang_tokens) if lang_tokens else "rechat"
+
+    if effective_langs:
+        cmd.extend(["--sub-langs", effective_langs])
+    if (write_subs or opts.write_auto_subs) and opts.sub_format != "best":
         cmd.extend(["--sub-format", opts.sub_format])
     if opts.convert_subs != "none":
         cmd.extend(["--convert-subs", opts.convert_subs])
@@ -498,6 +545,10 @@ def build_command(
         cmd.append("--prefer-insecure")
     for hdr in _split_lines(opts.add_headers):
         cmd.extend(["--add-headers", hdr])
+    if twitch_target:
+        tok = _normalize_twitch_oauth(opts.twitch_oauth_token)
+        if tok:
+            cmd.extend(["--add-headers", f"Authorization: OAuth {tok}"])
 
     if opts.cookies_from_browser != "none":
         spec = opts.cookies_from_browser.strip()
@@ -553,6 +604,8 @@ def build_command(
         cmd.extend(["--downloader-args", dargs])
     for eargs in _split_lines(opts.extractor_args):
         cmd.extend(["--extractor-args", eargs])
+    if twitch_target and opts.twitch_client_id.strip():
+        cmd.extend(["--extractor-args", f"twitch:client_id={opts.twitch_client_id.strip()}"])
     if opts.use_extractors.strip():
         cmd.extend(["--use-extractors", opts.use_extractors.strip()])
     if opts.default_search != "default":
@@ -651,6 +704,14 @@ def format_command_preview(cmd: list[str], mask_secrets: bool = True) -> str:
         if mask_next:
             out.append(_quote_arg(token, mask_secrets=mask_secrets))
             mask_next = False
+            continue
+        if (
+            mask_secrets
+            and i > 0
+            and cmd[i - 1] in ("--add-header", "--add-headers")
+            and token.lower().startswith("authorization:")
+        ):
+            out.append(_quote_arg("Authorization: ***"))
             continue
         if token in secret_flags:
             mask_next = True

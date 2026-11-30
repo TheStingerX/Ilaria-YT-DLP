@@ -285,6 +285,75 @@ class CommandBuilderTests(unittest.TestCase):
         txt_empty, _ = _extract_max_resolution({})
         self.assertEqual(txt_empty, "Max: —")
 
+    def test_twitch_support_scoping_presets_and_masking(self):
+        # Single Twitch URLs must use --no-playlist; channel/collection lists use --flat-playlist
+        single_urls = (
+            "https://www.twitch.tv/videos/123456",
+            "https://www.twitch.tv/shroud",
+            "https://clips.twitch.tv/FunClip",
+            "https://www.twitch.tv/shroud/clip/FunClip",
+        )
+        for u in single_urls:
+            p_cmd = build_probe_command(u, DownloadOptions())
+            self.assertIn("--no-playlist", p_cmd, u)
+            self.assertNotIn("--flat-playlist", p_cmd, u)
+
+        list_urls = (
+            "https://www.twitch.tv/shroud/videos",
+            "https://www.twitch.tv/shroud/clips",
+            "https://www.twitch.tv/shroud/collections",
+            "https://www.twitch.tv/collections/abc123",
+        )
+        for u in list_urls:
+            p_cmd = build_probe_command(u, DownloadOptions())
+            self.assertIn("--flat-playlist", p_cmd, u)
+            self.assertNotIn("--no-playlist", p_cmd, u)
+
+        tw_opts = DownloadOptions(
+            twitch_oauth_token="oauth:my_secret_token_99",
+            twitch_client_id="kimne78kx",
+            twitch_download_chat=True,
+        )
+        cmd_tw = build_command(["https://www.twitch.tv/videos/123456"], tw_opts)
+        self.assertEqual(cmd_tw[cmd_tw.index("--add-headers") + 1], "Authorization: OAuth my_secret_token_99")
+        self.assertEqual(cmd_tw[cmd_tw.index("--extractor-args") + 1], "twitch:client_id=kimne78kx")
+        self.assertIn("--write-subs", cmd_tw)
+        self.assertEqual(cmd_tw[cmd_tw.index("--sub-langs") + 1], "rechat")
+
+        tw_merged_opts = DownloadOptions(
+            write_subs=True,
+            sub_langs="en",
+            twitch_download_chat=True,
+        )
+        cmd_merged = build_command(["https://www.twitch.tv/videos/123456"], tw_merged_opts)
+        self.assertEqual(cmd_merged[cmd_merged.index("--sub-langs") + 1], "en,rechat")
+
+        # Non-Twitch URLs must never receive Twitch auth headers, client_id, or rechat
+        cmd_yt = build_command(["https://www.youtube.com/watch?v=dQw4w9WgXcQ"], tw_opts)
+        self.assertNotIn("Authorization: OAuth my_secret_token_99", cmd_yt)
+        self.assertNotIn("twitch:client_id=kimne78kx", cmd_yt)
+        self.assertNotIn("--write-subs", cmd_yt)
+        self.assertNotIn("rechat", cmd_yt)
+
+        # Probe command should scope Twitch secrets too
+        probe_tw = build_probe_command("https://www.twitch.tv/videos/123456", tw_opts)
+        self.assertIn("Authorization: OAuth my_secret_token_99", probe_tw)
+        self.assertIn("twitch:client_id=kimne78kx", probe_tw)
+        probe_yt = build_probe_command("https://www.youtube.com/watch?v=dQw4w9WgXcQ", tw_opts)
+        self.assertNotIn("Authorization: OAuth my_secret_token_99", probe_yt)
+        self.assertNotIn("twitch:client_id=kimne78kx", probe_yt)
+
+        # Live CLI Preview must mask the Authorization token
+        preview_tw = format_command_preview(cmd_tw, mask_secrets=True)
+        self.assertIn("Authorization: ***", preview_tw)
+        self.assertNotIn("my_secret_token_99", preview_tw)
+
+        # Built-in presets must preserve Twitch credentials
+        patched = apply_preset_patch(tw_opts, BUILTIN_PRESETS["Twitch VOD Fast (MP4, 8 Fragments)"])
+        self.assertEqual(patched.twitch_oauth_token, "oauth:my_secret_token_99")
+        self.assertEqual(patched.twitch_client_id, "kimne78kx")
+        self.assertEqual(patched.concurrent_fragments, 8)
+
 
 class RealYtDlpCliValidationTests(unittest.TestCase):
     def test_presets_and_kitchen_sink_accepted_by_ytdlp(self):
@@ -403,6 +472,9 @@ class RealYtDlpCliValidationTests(unittest.TestCase):
             legacy_server_connect=True,
             prefer_insecure=True,
             add_headers="Accept-Language:en-US",
+            twitch_oauth_token="tok123",
+            twitch_client_id="cid123",
+            twitch_download_chat=True,
             js_runtime="deno",
             remote_components="ejs:github",
             downloader="native",

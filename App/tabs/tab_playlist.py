@@ -233,7 +233,7 @@ class PlaylistFiltersTab(QWidget):
 
         row_live, self.live_from_start = make_switch_row(
             "Download livestreams from start (--live-from-start)",
-            "Experimental: capture stream from the beginning instead of live edge.",
+            "Experimental (YouTube & Twitch): capture stream from the beginning instead of live edge.",
             tooltip="--live-from-start",
         )
         self.live_from_start.toggled.connect(self._emit_changed)

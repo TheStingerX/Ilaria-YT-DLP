@@ -270,6 +270,45 @@ class NetworkAuthTab(QWidget):
         ck_lay.addLayout(ck_file_row)
         layout.addWidget(ck_card)
 
+        # --- Twitch Support ---
+        tw_card, tw_lay = make_subcard("Twitch (VODs, Clips, Live & Sub-Only)")
+        tw_grid = QGridLayout()
+        tw_grid.setHorizontalSpacing(12)
+        tw_grid.setVerticalSpacing(8)
+        tw_grid.setColumnStretch(0, 1)
+        tw_grid.setColumnStretch(1, 1)
+
+        tw_grid.addWidget(make_label("Twitch OAuth Token (auth-token)", "muted"), 0, 0)
+        self.twitch_oauth_token = self._secret_field(tw_grid, 1, 0)
+        self.twitch_oauth_token.setPlaceholderText("30-char Twitch auth-token cookie (auto-masked)")
+        self.twitch_oauth_token.setToolTip(
+            "Sent as 'Authorization: OAuth <token>' ONLY on twitch.tv URLs (unlocks sub-only VODs & ad-free streams)"
+        )
+
+        tw_grid.addWidget(make_label("Twitch Client-ID (twitch:client_id)", "muted"), 0, 1)
+        self.twitch_client_id = QLineEdit()
+        self.twitch_client_id.setPlaceholderText("Optional custom GraphQL Client-ID")
+        self.twitch_client_id.setToolTip("--extractor-args twitch:client_id=VALUE (ONLY sent on twitch.tv URLs)")
+        self.twitch_client_id.textChanged.connect(self._emit_changed)
+        tw_grid.addWidget(self.twitch_client_id, 1, 1)
+        tw_lay.addLayout(tw_grid)
+
+        row_chat, self.twitch_download_chat = make_switch_row(
+            "Download Twitch VOD chat replay (rechat)",
+            "Save Twitch VOD chat logs as a .rechat.json sidecar file (only applies to twitch.tv URLs).",
+            tooltip="--write-subs --sub-langs rechat",
+        )
+        self.twitch_download_chat.toggled.connect(self._emit_changed)
+        tw_lay.addWidget(row_chat)
+
+        tw_lay.addWidget(make_label(
+            "Tip: Browser cookies above also unlock Twitch sub-only VODs. Select 'Twitch VOD Fast' or "
+            "'Twitch Live Recorder' in the top Preset bar for one-click Twitch configurations.",
+            "muted",
+            word_wrap=True,
+        ))
+        layout.addWidget(tw_card)
+
         # --- Authentication & Certificates ---
         auth_card, auth_lay = make_subcard("Account Authentication, .netrc, Adobe Pass & Client Certificates")
         auth_grid = QGridLayout()
@@ -427,6 +466,9 @@ class NetworkAuthTab(QWidget):
             self.client_cert.setText(opts.client_cert)
             self.client_cert_key.setText(opts.client_cert_key)
             self.client_cert_password.setText(opts.client_cert_password)
+            self.twitch_oauth_token.setText(opts.twitch_oauth_token)
+            self.twitch_client_id.setText(opts.twitch_client_id)
+            self.twitch_download_chat.setChecked(opts.twitch_download_chat)
         finally:
             self._loading = False
 
@@ -475,3 +517,6 @@ class NetworkAuthTab(QWidget):
         opts.client_cert = self.client_cert.text().strip()
         opts.client_cert_key = self.client_cert_key.text().strip()
         opts.client_cert_password = self.client_cert_password.text()
+        opts.twitch_oauth_token = self.twitch_oauth_token.text().strip()
+        opts.twitch_client_id = self.twitch_client_id.text().strip()
+        opts.twitch_download_chat = self.twitch_download_chat.isChecked()

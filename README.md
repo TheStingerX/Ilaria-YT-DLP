@@ -13,7 +13,7 @@ Ilaria YT-DLP exposes almost every `yt-dlp` capability through a structured 8-ta
 - **Interactive Format, Subtitle & Chapter Picker**: inspect every probed video/audio/combined stream (resolution, FPS, codec, bitrate, filesize), subtitle track, auto-caption language, and video chapter to populate `-f`, `--sub-langs`, and `--download-sections`.
 - **Granular SponsorBlock integration**: choose `Ignore`, `Mark chapter`, or `Remove segment` per category across all 11 official SponsorBlock categories, plus quick presets, custom chapter title templates, and custom API endpoints.
 - **Full power-user CLI parity**: post-processing hooks (`--ppa`, `--parse-metadata`, `--replace-in-metadata`, `--exec`), browser/file cookies, `--impersonate` target detection, anti-rate-limit sleep intervals, external downloaders (`aria2c`, `ffmpeg`, `curl`, etc.), JS runtime selection (`deno`, `node`, `bun`, `quickjs`), raw extra arguments, and a real-time **Live CLI Command Preview** with automatic secret masking.
-- **Built-in & custom JSON presets**: switch instantly between 6 curated profiles or save/import/export your own portable `.json` configurations.
+- **Built-in & custom JSON presets**: switch instantly between 8 curated profiles (including dedicated **Twitch VOD Fast** and **Twitch Live Recorder** presets) or save/import/export your own portable `.json` configurations.
 - **Clean Windows process management**: animated progress bar, live speed/ETA metrics, safe process-tree cancellation (`taskkill /T /F`), colorized console output, and a completed downloads history with one-click file opening and Windows Explorer reveal.
 
 ---
@@ -66,7 +66,7 @@ Designed for zero-setup portability on Windows 10 / 11 (x64) — works even if P
 ### Header Badges & Preset Toolbar
 - **Live Tool Status Badges**: automatically checks and displays detected `yt-dlp` version, `FFmpeg` availability, and active JavaScript runtime (`deno`, `node`, `bun`, `quickjs`).
 - **Preset Bar**:
-  - Select from 6 built-in presets or `[Custom]` user profiles saved under `App\presets\`.
+  - Select from 8 built-in presets or `[Custom]` user profiles saved under `App\presets\`.
   - **Apply preset**, **Save preset…**, **Import JSON…**, **Export JSON…**, and **Reset defaults**.
 - **Global Action Bar**: smooth progress bar, live transfer speed/ETA badge, **Simulate (`-s`)** for dry-run command verification, **Cancel** (clean process-tree stop), and **Start Download**.
 
@@ -102,13 +102,13 @@ Designed for zero-setup portability on Windows 10 / 11 (x64) — works even if P
 - **Power Post-Processing & Hooks**: multi-line editors for `--parse-metadata`, `--replace-in-metadata` (`FIELDS | REGEX | REPLACE`), `--ppa NAME:ARGS` (FFmpeg arguments), `--use-postprocessor NAME[:ARGS]`, and `--exec [WHEN:]CMD`.
 
 ### Tab 3 — Subs & Files (Subtitles, Thumbnails & Files)
-- **Subtitles**: `--write-subs`, `--write-auto-subs`, quick language fill chips (`en`, `en.*`, `en,it`, `all`, `all,-live_chat`), `--sub-format`, and `--convert-subs` (`srt`, `ass`, `vtt`, `lrc`).
+- **Subtitles**: `--write-subs`, `--write-auto-subs`, quick language fill chips (`en`, `en.*`, `en,it`, `all`, `all,-live_chat`, `rechat`), `--sub-format`, and `--convert-subs` (`srt`, `ass`, `vtt`, `lrc`).
 - **Thumbnails, Disk Metadata & Shortcuts**: `--write-thumbnail`, `--write-all-thumbnails`, `--write-description`, `--write-info-json`, `--clean-info-json`, `--write-comments`, `--write-playlist-metafiles`, and internet shortcuts (`--write-link`, `.url`, `.webloc`, `.desktop`).
 - **Output Template (`-o`) & Secondary Paths (`-P`)**: preset filename layouts, clickable placeholder token chips (`%(title)s`, `%(id)s`, `%(uploader)s`, `%(channel)s`, `%(upload_date)s`, `%(playlist_index)03d`, `%(playlist_title)s`, `%(resolution)s`, `%(ext)s`), plus optional separate directories for `-P temp:`, `-P subtitle:`, and `-P thumbnail:`.
 - **Filename & Transfer Hygiene**: overwrite policy (`Default`, `-w / --no-overwrites`, `--force-overwrites`), `--trim-filenames`, `--output-na-placeholder`, `--restrict-filenames` (ASCII-only), `--windows-filenames`, `-c / --continue`, `--part`, and `--mtime`.
 
 ### Tab 4 — Playlist & Filters
-- **Playlist Controls**: **Smart Auto** (automatically emits `--no-playlist` on single-video URLs with `?list=...` such as YouTube Mix/Radio links while preserving full downloads on dedicated playlist, album, set, or channel URLs) vs `--no-playlist` vs `--yes-playlist`, item ranges `-I` (e.g. `1:5,8,-3::2`), `--max-downloads`, `--skip-playlist-after-errors`, `--playlist-random`, `--lazy-playlist`, and `--flat-playlist`.
+- **Playlist Controls**: **Smart Auto** (automatically emits `--no-playlist` on single-video URLs with `?list=...` such as YouTube Mix/Radio links while preserving full downloads on dedicated playlist, album, set, channel, or Twitch `/videos`, `/clips`, `/collections` URLs) vs `--no-playlist` vs `--yes-playlist`, item ranges `-I` (e.g. `1:5,8,-3::2`), `--max-downloads`, `--skip-playlist-after-errors`, `--playlist-random`, `--lazy-playlist`, and `--flat-playlist`.
 - **Download Archive**: `--download-archive FILE` duplicate tracker with `--break-on-existing`, `--break-per-input`, and `--force-write-archive`.
 - **Video Filters**: `--date`, `--dateafter`, `--datebefore`, `--min-filesize`, `--max-filesize`, `--age-limit`, multi-line `--match-filters`, and `--break-match-filters`.
 - **Time Sections & Livestreams**: interactive `From` / `To` clip range builder + `*from-url` chip for `--download-sections`, plus `--wait-for-video`, `--hls-use-mpegts`, and `--live-from-start`.
@@ -123,6 +123,7 @@ Designed for zero-setup portability on Windows 10 / 11 (x64) — works even if P
 - **Speed, Fragments & Retries**: concurrent fragments `-N` (1–32), rate limiting `-r`, `--throttled-rate`, `--http-chunk-size`, `--buffer-size`, `--no-resize-buffer`, granular retry counts (`-R`, fragment, file access, extractor), `--retry-sleep` backoff expressions, `--abort-on-unavailable-fragments`, and `--keep-fragments`.
 - **Anti-Rate-Limit Sleep**: `--sleep-requests`, `--sleep-interval`, `--max-sleep-interval`, and `--sleep-subtitles`.
 - **Proxy, IP & Browser Impersonation**: `--proxy`, `--geo-verification-proxy`, `--xff`, `--socket-timeout`, `--source-address`, force `-4` / `-6`, TLS switches (`--no-check-certificates`, `--legacy-server-connect`, `--prefer-insecure`), multi-line `--add-headers`, and `--impersonate` with live **Detect targets** support (`--list-impersonate-targets`).
+- **Twitch (VODs, Clips, Live & Sub-Only)**: dedicated **Twitch OAuth Token** (`auth-token` cookie sent scoped exclusively as `Authorization: OAuth <token>` on `twitch.tv` URLs and auto-masked in live CLI previews), optional **`twitch:client_id`** GraphQL override, and a one-click toggle to save Twitch VOD chat logs (`rechat` / `.rechat.json`).
 - **Cookies & Authentication**: `--cookies-from-browser` (`chrome`, `edge`, `firefox`, `brave`, `opera`, `vivaldi`, `chromium`, `safari`, `whale`) with optional profile & Firefox container, Netscape `--cookies` file picker, username/password/2FA/video password fields with reveal toggles, `.netrc` support, Adobe Pass MSO fields, and client certificate options (`--client-certificate*`).
 
 ### Tab 7 — Advanced & CLI
@@ -139,7 +140,7 @@ Designed for zero-setup portability on Windows 10 / 11 (x64) — works even if P
 
 ## Built-in Presets
 
-All 6 built-in presets preserve your configured output folder, tool paths, and cookie settings while updating format and post-processing options:
+All 8 built-in presets preserve your configured output folder, tool paths, cookie settings, and Twitch tokens while updating format and post-processing options:
 
 | Preset | Mode | Video / Container | Audio / Quality | Extras |
 | :--- | :--- | :--- | :--- | :--- |
@@ -149,6 +150,8 @@ All 6 built-in presets preserve your configured output folder, tool paths, and c
 | **High-Quality MP3 Audio (Cover + Tags)** | `audio_only` | Extracted (`-x`), video container flags suppressed | **MP3**, VBR `0` (~245 kbps) | Embeds cover art & metadata tags |
 | **Lossless FLAC Audio** | `audio_only` | Extracted (`-x`), video container flags suppressed | **FLAC** lossless | Embeds cover art & metadata tags |
 | **Full Archive (Subs + Info + SponsorBlock)** | `video_audio` | Best resolution -> **MKV** | Best native audio | Subtitles (`en`), embedded cover/metadata/chapters/subs, `.info.json`, `.description`, SponsorBlock mark-all |
+| **Twitch VOD Fast (MP4, 8 Fragments)** | `video_audio` | Best resolution -> **MP4** (`merge` + `remux`) | Prefers `aac` | `8` concurrent HLS fragments (`-N 8`), embeds metadata & chapters |
+| **Twitch Live Recorder (Safe MPEG-TS)** | `video_audio` | Live HLS `.ts` stream (crash/stop safe) | Native stream audio | `--hls-use-mpegts`, `--wait-for-video 15-60`, infinite retries |
 
 ---
 

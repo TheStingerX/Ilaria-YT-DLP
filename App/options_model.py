@@ -200,6 +200,9 @@ class DownloadOptions:
     client_cert: str = ""
     client_cert_key: str = ""
     client_cert_password: str = ""
+    twitch_oauth_token: str = ""
+    twitch_client_id: str = ""
+    twitch_download_chat: bool = False
 
     # --- Tab 7: Advanced, Tools & CLI ---
     ytdlp_path: str = ""
@@ -341,6 +344,33 @@ BUILTIN_PRESETS: dict[str, dict[str, Any]] = {
         "write_description": True,
         "sponsorblock_mode": "mark_all",
     },
+    "Twitch VOD Fast (MP4, 8 Fragments)": {
+        "mode": "video_audio",
+        "max_resolution": "best",
+        "max_fps": "any",
+        "video_codec": "auto",
+        "audio_codec": "aac",
+        "merge_output_format": "mp4",
+        "remux_video": "mp4",
+        "extract_audio": False,
+        "concurrent_fragments": 8,
+        "embed_metadata": True,
+        "embed_chapters": True,
+    },
+    "Twitch Live Recorder (Safe MPEG-TS)": {
+        "mode": "video_audio",
+        "max_resolution": "best",
+        "max_fps": "any",
+        "video_codec": "auto",
+        "audio_codec": "auto",
+        "merge_output_format": "auto",
+        "remux_video": "",
+        "extract_audio": False,
+        "hls_use_mpegts": "on",
+        "wait_for_video": "15-60",
+        "retries": "infinite",
+        "fragment_retries": "infinite",
+    },
 }
 
 
@@ -355,6 +385,8 @@ def apply_preset_patch(base: DownloadOptions, patch: dict[str, Any]) -> Download
         cookies_browser_profile=base.cookies_browser_profile,
         cookies_browser_container=base.cookies_browser_container,
         cookies_file=base.cookies_file,
+        twitch_oauth_token=base.twitch_oauth_token,
+        twitch_client_id=base.twitch_client_id,
     )
     merged = fresh.to_dict()
     merged.update(patch)

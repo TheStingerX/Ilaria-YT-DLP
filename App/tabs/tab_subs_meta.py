@@ -74,7 +74,7 @@ class SubsMetaTab(QWidget):
         chips = QHBoxLayout()
         chips.setSpacing(6)
         chips.addWidget(make_label("Quick fill:", "muted"))
-        for lang_preset in ("en", "en.*", "en,it", "all", "all,-live_chat"):
+        for lang_preset in ("en", "en.*", "en,it", "all", "all,-live_chat", "rechat"):
             chips.addWidget(make_button(lang_preset, lambda _=False, v=lang_preset: self.sub_langs.setText(v), "chip"))
         chips.addStretch()
         sub_lay.addLayout(chips)
