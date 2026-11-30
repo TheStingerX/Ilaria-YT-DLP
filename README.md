@@ -1,5 +1,7 @@
 # Ilaria YT-DLP
 
+> **Latest Release:** [`v3.0`](https://github.com/TheStingerX/Ilaria-YT-DLP/releases/tag/v3) · **Direct Portable Download (Windows x64):** [`Ilaria-YT-DLP v3.zip`](https://huggingface.co/TheStinger/Ilaria-YT-DLP/resolve/main/Ilaria-YT-DLP%20v3.zip?download=true) · **Hugging Face Mirror:** [TheStinger/Ilaria-YT-DLP](https://huggingface.co/TheStinger/Ilaria-YT-DLP) · **All Releases:** [GitHub Releases](https://github.com/TheStingerX/Ilaria-YT-DLP/releases)
+
 A comprehensive, English-language **PySide6** desktop GUI for **[yt-dlp](https://github.com/yt-dlp/yt-dlp)**, designed in the dark-lavender visual language of the **Ilaria AI** desktop suite (`Ilaria-VC`, `Ilaria Audio Upscaler`, `Ilaria Dataset Studio`).
 
 Ilaria YT-DLP exposes almost every `yt-dlp` capability through a structured 8-tab interface while keeping everyday downloads effortless: pasting a link automatically queues and previews it in milliseconds, video downloads default to **Video + Audio (Best)** in **MP4** (`--merge-output-format mp4`, `--remux-video mp4`, `-S acodec:aac`), and switching to **Audio Only** adapts the UI to show dedicated audio formats and explicit CBR/VBR bitrate controls.
@@ -8,9 +10,11 @@ Ilaria YT-DLP exposes almost every `yt-dlp` capability through a structured 8-ta
 
 ## Highlights at a Glance
 
-- **Zero-friction URL queue & instant media preview**: paste one or multiple links (or drop `.txt` batch lists) to queue them automatically; a two-stage probe shows instant oEmbed metadata & cover art (~0.3 s) while full `yt-dlp -J` stream extraction runs asynchronously in the background without blocking the UI.
+- **Zero-friction URL queue & instant media preview**: paste one or multiple links (or drop `.txt` batch lists) to queue them automatically; a two-stage probe shows instant oEmbed metadata & cover art (~0.3 s) while full `yt-dlp -J` stream extraction runs asynchronously in the background without blocking the UI — including a live **`Max:` original resolution badge** (`Max: 8K`, `Max: 4K`, `Max: 1080p`, etc., with `W×H` & FPS on hover).
+- **Smart Single-Video Protection**: pasting a single video link carrying `?list=...` (such as YouTube Radio/Mix `list=RD...` URLs) downloads **only that video/audio** via `--no-playlist`, while dedicated playlists, albums, channels, and Twitch `/videos`, `/clips`, `/collections` archives still fetch the full list automatically.
+- **First-class Twitch Support**: dedicated presets (`Twitch VOD Fast`, `Twitch Live Recorder`), domain-scoped & auto-masked **Twitch OAuth (`auth-token`)** and **`twitch:client_id`** override for sub-only/ad-free VODs, **`.rechat.json` chat replay**, and smart channel/clip/collection URL detection.
 - **MP4 by default, adaptive Audio Only mode**: launches cleanly in **Video + Audio (Best)** targeting **MP4**; selecting **Audio Only** hides all video container/codec controls, syncs with Tab 2 extraction settings, exposes explicit CBR bitrates (`320K`–`64K`) and VBR quality presets (`0`–`10`), and guarantees `-x` with zero video flags.
-- **Interactive Format, Subtitle & Chapter Picker**: inspect every probed video/audio/combined stream (resolution, FPS, codec, bitrate, filesize), subtitle track, auto-caption language, and video chapter to populate `-f`, `--sub-langs`, and `--download-sections`.
+- **Interactive Format, Subtitle & Chapter Picker**: visually inspect every probed video/audio/combined stream (resolution, FPS, codec, bitrate, filesize), subtitle track, auto-caption language, and video chapter to populate `-f`, `--sub-langs`, and `--download-sections`.
 - **Granular SponsorBlock integration**: choose `Ignore`, `Mark chapter`, or `Remove segment` per category across all 11 official SponsorBlock categories, plus quick presets, custom chapter title templates, and custom API endpoints.
 - **Full power-user CLI parity**: post-processing hooks (`--ppa`, `--parse-metadata`, `--replace-in-metadata`, `--exec`), browser/file cookies, `--impersonate` target detection, anti-rate-limit sleep intervals, external downloaders (`aria2c`, `ffmpeg`, `curl`, etc.), JS runtime selection (`deno`, `node`, `bun`, `quickjs`), raw extra arguments, and a real-time **Live CLI Command Preview** with automatic secret masking.
 - **Built-in & custom JSON presets**: switch instantly between 8 curated profiles (including dedicated **Twitch VOD Fast** and **Twitch Live Recorder** presets) or save/import/export your own portable `.json` configurations.
@@ -20,19 +24,22 @@ Ilaria YT-DLP exposes almost every `yt-dlp` capability through a structured 8-ta
 
 ## Installation & Quick Start
 
-### Option A — Portable All-in-One Windows Bundle (Hugging Face)
+### Option A — Portable All-in-One Windows Bundle (`v3.0`, Hugging Face)
 
 Designed for zero-setup portability on Windows 10 / 11 (x64) — works even if Python, FFmpeg, or `yt-dlp` are not installed on the system.
 
-**Pre-bundled components inside the archive:**
-- **Embeddable Python 3.10.11 + PySide6-Essentials 6.12.0** (`App\runtime\`)
-- **`yt-dlp.exe`** (`App\bin\yt-dlp.exe`)
-- **`ffmpeg.exe` & `ffprobe.exe`** (yt-dlp win64-gpl build, `App\bin\`)
-- **`deno.exe`** JavaScript runtime for YouTube EJS challenges (`App\bin\deno.exe`)
+- **Direct Download (`v3.0`):** **[`Ilaria-YT-DLP v3.zip`](https://huggingface.co/TheStinger/Ilaria-YT-DLP/resolve/main/Ilaria-YT-DLP%20v3.zip?download=true)**
+- **Browse Mirrors & Releases:** [Hugging Face (`TheStinger/Ilaria-YT-DLP`)](https://huggingface.co/TheStinger/Ilaria-YT-DLP) · [GitHub Releases](https://github.com/TheStingerX/Ilaria-YT-DLP/releases)
+
+**Pre-bundled components inside the v3.0 portable archive:**
+- **Embeddable Python `3.10.11` + PySide6-Essentials `6.12.0`** (`App\runtime\`)
+- **`yt-dlp.exe` `2026.11.23`** (`App\bin\yt-dlp.exe`)
+- **`ffmpeg.exe` & `ffprobe.exe`** (`N-128251-g6d1bfd7609`, yt-dlp win64-gpl build, `App\bin\`)
+- **`deno.exe` `2.9.8`** JavaScript runtime for YouTube EJS challenges (`App\bin\deno.exe`)
 - **Single-instance native Windows launcher** (`Ilaria YT-DLP.exe`)
 
 **How to run:**
-1. Download and extract **`Ilaria-YT-DLP-HuggingFace-Portable.zip`** to any folder.
+1. Download and extract **`Ilaria-YT-DLP v3.zip`** to any folder.
 2. Double-click **`Ilaria YT-DLP.exe`** (or run `App\Start Ilaria YT-DLP.cmd`).
 3. Keep `yt-dlp` up to date anytime from **Advanced & CLI -> Update yt-dlp** (`stable`, `nightly`, or `master`).
 
@@ -199,10 +206,10 @@ Ilaria YT-DLP/
 
 ## Development, Testing & Building the Launcher
 
-Run the automated test suite (covers command construction, MP4 defaults, Audio Only safety guards, bundled binary discovery, real `yt-dlp` CLI option validation across all presets and flags, anti-deadlock pipe draining, live YouTube probe, and PySide6 GUI/pixel-border regression checks):
+Run the 15-test automated suite (covers command construction, MP4 defaults, Audio Only safety guards, bundled binary discovery, smart auto playlist/`--no-playlist` protection, original max resolution parsing, Twitch OAuth/`twitch:client_id`/`rechat` domain scoping and masking, real `yt-dlp` CLI validation across all 8 presets and flags, anti-deadlock pipe draining, live YouTube probe, and PySide6 GUI/layout checks):
 
 ```powershell
-App\.venv\Scripts\python.exe -m unittest App\tests\test_suite.py
+App\.venv\Scripts\python.exe App\tests\test_suite.py
 ```
 
 Rebuild **`Ilaria YT-DLP.exe`** from `App\Launcher.cs` using Windows' built-in C# compiler:
@@ -210,6 +217,14 @@ Rebuild **`Ilaria YT-DLP.exe`** from `App\Launcher.cs` using Windows' built-in C
 ```powershell
 C:\Windows\Microsoft.NET\Framework64\v4.0.30319\csc.exe /target:winexe /optimize+ /win32icon:"App\assets\icon.ico" /out:"Ilaria YT-DLP.exe" /r:System.Windows.Forms.dll "App\Launcher.cs"
 ```
+
+---
+
+## Release History
+
+- **[v3.0](https://github.com/TheStingerX/Ilaria-YT-DLP/releases/tag/v3)** — Dedicated **Twitch** support (`Twitch VOD Fast` and `Twitch Live Recorder` presets, domain-scoped & auto-masked Twitch OAuth `auth-token` and `twitch:client_id`, `.rechat.json` chat replay + `rechat` subtitle chip, smart Twitch channel/clip/collection detection, 15/15 isolated tests).
+- **[v2.0](https://github.com/TheStingerX/Ilaria-YT-DLP/releases/tag/v2)** — Added original **`Max:`** resolution badge in **Media Preview** (`W×H` & FPS tooltip) and **Smart Auto** `--no-playlist` protection for single-video YouTube Mix / `?list=RD...` URLs.
+- **[v1.0](https://github.com/TheStingerX/Ilaria-YT-DLP/releases)** — Initial public release of **Ilaria YT-DLP** with full 8-tab GUI, instant two-stage preview, Format/Subtitle/Chapter picker, MP4 default, adaptive Audio Only bitrate controls, SponsorBlock, 6 presets, and portable Windows runtime bundle.
 
 ---
 
